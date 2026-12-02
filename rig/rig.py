@@ -26,10 +26,13 @@ fl=(mask(FRONT_LEG_FULL,2)&vis&(yy<=572)) | (vis&(yy>572)&(yy<=640)&(xx>=640))
 fb=vis&(yy>640)&(xx>=640)
 bl=vis&(yy>572)&(yy<=640)&(xx<640)
 bb=vis&(yy>640)&(xx<640)
+edgeX=np.interp(yy,[240,285,340,400,445],[598,600,575,545,500])
+ba=vis&(yy>=238)&(yy<=450)&(xx<edgeX-1)&(xx>430)
+fa=vis&(xx>=748)&(yy>=290)&(yy<=445)
 def piece(m):
     p=FULL.copy(); p[...,3]*=m; return p
-P={'fl':piece(fl),'fb':piece(fb),'bl':piece(bl),'bb':piece(bb)}
-body=FULL.copy(); allm=fl|fb|bl|bb
+P={'fl':piece(fl),'fb':piece(fb),'bl':piece(bl),'bb':piece(bb),'ba':piece(ba),'fa':piece(fa)}
+body=FULL.copy(); allm=fl|fb|bl|bb|ba|fa
 body[...,3]*=(~allm)
 # fill the front-thigh hole with dark coat lining
 yy,xx=np.mgrid[0:Hd,0:Wd]
@@ -60,7 +63,8 @@ ANK_F=np.array([740.,645.]); ANK_B=np.array([575.,645.])
 def rot_pt(pt,center,deg):
     t=math.radians(-deg)   # cv2 positive = CCW on screen -> screen y down
     d=pt-center; return center+np.array([d[0]*math.cos(t)-d[1]*math.sin(t), d[0]*math.sin(t)+d[1]*math.cos(t)])
-def pose(phi,tilt=0.0):
+def pose(phi,tilt=None):
+    if tilt is None: tilt=1.0*math.cos(2*phi)
     A_=22.0; L=300.
     th1=A_*math.cos(phi); th2=-A_*math.cos(phi)    # leg1 = near/front-in-A leg: + = forward (right)
     # screen rotation: forward(right) leg tilt means foot moves right -> clockwise in screen? use cv2 deg negative for clockwise
@@ -86,9 +90,18 @@ def pose(phi,tilt=0.0):
         Mb[:,2]+=ank1-c
         layers.append((key_l,warp(P[key_l],Ml),key_b,warp(P[key_b],Mb)))
     Mbody=rotM(HIP,tilt,(0,dy))
-    bw=warp(body,Mbody)
+    # coat sway: smooth displacement field on the body layer
+    wgt=np.clip((610-xx)/170,0,1)*np.clip((yy-360)/160,0,1)
+    dxs=7.0*np.sin(phi-1.0)*wgt**1.3; dys=-4.0*np.cos(2*phi-0.5)*wgt**1.3
+    mapx=(xx-dxs).astype('float32'); mapy=(yy-dys).astype('float32')
+    bpm=body.copy(); bpm[...,:3]*=bpm[...,3:4]/255.
+    bsw=cv2.remap(bpm,mapx,mapy,cv2.INTER_LINEAR,borderMode=cv2.BORDER_CONSTANT,borderValue=(0,0,0,0))
+    bw=cv2.warpAffine(bsw,Mbody,(Wd,Hd),flags=cv2.INTER_CUBIC,borderMode=cv2.BORDER_CONSTANT,borderValue=(0,0,0,0))
+    relF=16.0*(math.cos(phi)-1.0); relB=-16.0*(math.cos(phi)-1.0)
+    Mfa=rotM((748,325),relF,(0,dy)); Mba=rotM((572,270),relB,(0,dy))
+    arm_b=warp(P['ba'],Mba); arm_f=warp(P['fa'],Mfa)
     # order: back leg, back boot, body, front leg, front boot
-    over(out,layers[0][1]); over(out,layers[0][3]); over(out,bw); over(out,layers[1][1]); over(out,layers[1][3])
+    over(out,layers[0][1]); over(out,layers[0][3]); over(out,arm_b); over(out,bw); over(out,layers[1][1]); over(out,layers[1][3]); over(out,arm_f)
     return out
 def to_rgba_image(o):
     al=np.clip(o[...,3:4],1e-3,255); rgb=np.clip(o[...,:3]/(al/255.),0,255)
