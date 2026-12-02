@@ -22,10 +22,10 @@ def mask(poly,grow=0):
     return ndi.binary_dilation(m,iterations=grow) if grow else m
 yy,xx=np.mgrid[0:Hd,0:Wd]
 vis=(al>0.02)
-fl=(mask(FRONT_LEG_FULL,2)&vis&(yy<=572)) | (vis&(yy>572)&(yy<=640)&(xx>=640))
-fb=vis&(yy>640)&(xx>=640)
-bl=vis&(yy>572)&(yy<=640)&(xx<640)
-bb=vis&(yy>640)&(xx<640)
+fl=(mask(FRONT_LEG_FULL,2)&vis&(yy<=572)) | (vis&(yy>572)&(yy<=622)&(xx>=640))
+fb=vis&(yy>614)&(xx>=640)
+bl=vis&(yy>572)&(yy<=622)&(xx<640)
+bb=vis&(yy>614)&(xx<640)
 edgeX=np.interp(yy,[240,285,340,400,445],[598,600,575,545,500])
 ba=vis&(yy>=238)&(yy<=450)&(xx<edgeX-1)&(xx>430)
 fa=vis&(xx>=748)&(yy>=290)&(yy<=445)
@@ -41,12 +41,19 @@ hole=(fl&(yy<=572))
 holeL=hole&mask(LINING,0)
 src8=np.asarray(im).copy(); src8[al<0.3]=(24,13,26)
 inp=cv2.inpaint(src8,(hole*255).astype('uint8'),9,cv2.INPAINT_TELEA)
-body[holeL,:3]=inp[holeL].astype('float32'); body[holeL,3]=255
+lin=np.zeros((Hd,Wd,3),'float32'); grad=np.clip((yy-380)/220.,0,1)[...,None]
+lin[:]=np.array([20,11,24.])*(1-grad)+np.array([34,19,36.])*grad
+rng=np.random.default_rng(3); lin+=rng.normal(0,1.5,(Hd,Wd,1))
+softh=ndi.gaussian_filter(holeL.astype('float32'),1.2)
+body[...,:3]=body[...,:3]*(1-softh[...,None])+lin*softh[...,None]
+body[...,3]=np.maximum(body[...,3],softh*255)
 # back leg hidden pants tube (hip -> cuff), drawn behind body
 tube=Image.new('L',(Wd,Hd),0); d=ImageDraw.Draw(tube)
-d.polygon([(640,392),(700,392),(628,596),(560,590)],fill=255)
+d.polygon([(642,392),(698,392),(626,598),(566,592)],fill=255)
 tube=np.asarray(tube)/255.
-tubep=np.zeros((Hd,Wd,4),'float32'); tubep[...,:3]=np.array([46,32,28.]); tubep[...,3]=tube*255
+tubep=np.zeros((Hd,Wd,4),'float32'); tg=np.clip((yy-392)/210.,0,1)[...,None]; tubep[...,:3]=np.array([40,27,24.])*(1-tg)+np.array([66,44,35.])*tg
+edge=ndi.binary_dilation(tube>0.5,iterations=3)&~ndi.binary_erosion(tube>0.5,iterations=1)
+tubep[edge,:3]=np.array([16,9,9.]); tubep[...,3]=np.maximum(tube,edge)*255
 P['bl']=np.where(P['bl'][...,3:4]>0,P['bl'],tubep)   # visible leg pixels over tube
 # compose helper
 def warp(p,M):
@@ -59,7 +66,7 @@ def rotM(center,deg,shift=(0,0)):
 def over(dst,src):
     sa=src[...,3:4]/255.
     dst[...,:3]=src[...,:3]+dst[...,:3]*(1-sa); dst[...,3:4]=src[...,3:4]+dst[...,3:4]*(1-sa)
-ANK_F=np.array([740.,645.]); ANK_B=np.array([575.,645.])
+ANK_F=np.array([740.,630.]); ANK_B=np.array([575.,630.])
 def rot_pt(pt,center,deg):
     t=math.radians(-deg)   # cv2 positive = CCW on screen -> screen y down
     d=pt-center; return center+np.array([d[0]*math.cos(t)-d[1]*math.sin(t), d[0]*math.sin(t)+d[1]*math.cos(t)])
@@ -101,7 +108,7 @@ def pose(phi,tilt=None):
     Mfa=rotM((748,325),relF,(0,dy)); Mba=rotM((572,270),relB,(0,dy))
     arm_b=warp(P['ba'],Mba); arm_f=warp(P['fa'],Mfa)
     # order: back leg, back boot, body, front leg, front boot
-    over(out,layers[0][1]); over(out,layers[0][3]); over(out,arm_b); over(out,bw); over(out,layers[1][1]); over(out,layers[1][3]); over(out,arm_f)
+    over(out,layers[0][3]); over(out,layers[0][1]); over(out,arm_b); over(out,bw); over(out,layers[1][3]); over(out,layers[1][1]); over(out,arm_f)
     return out
 def to_rgba_image(o):
     al=np.clip(o[...,3:4],1e-3,255); rgb=np.clip(o[...,:3]/(al/255.),0,255)
