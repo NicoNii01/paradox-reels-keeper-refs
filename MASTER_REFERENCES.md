@@ -17,3 +17,5 @@ Rules: one look, per-world palettes; scenes in layers; max 2 overlays per shot; 
 
 ## Intro template (decided 2026-12-03)
 The Drop (shots/the_drop/, v9 = black-hole pull into the portal) is the base intro for ALL videos. Only the background changes per subject (BG1 to BG5 or a new world); the Keeper, walk, crouch and jump, portal pull, fog, sparks and flash stay fixed. Refine the WHOLE intro (walk, crouch, jump, portal pull) with Hugging Face video clips; do not forget.
+
+Scope: the intro and the whole master-reference style apply to FUTURE projects only (from January 2027). Do not retrofit S1-S21 or any published or already-produced video.
