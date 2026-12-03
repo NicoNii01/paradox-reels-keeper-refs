@@ -16,4 +16,4 @@ Updated 2026-12-03. Everything for new episodes (from January) is built ONLY fro
 Rules: one look, per-world palettes; scenes in layers; max 2 overlays per shot; Keeper never redesigned without approval.
 
 ## Intro template (decided 2026-12-03)
-The Drop (shots/the_drop/, v9 = black-hole pull into the portal) is the base intro for ALL videos. Only the background changes per subject (BG1 to BG5 or a new world); the Keeper, walk, crouch and jump, portal pull, fog, sparks and flash stay fixed. Refine the leap and pull later with Hugging Face video clips.
+The Drop (shots/the_drop/, v9 = black-hole pull into the portal) is the base intro for ALL videos. Only the background changes per subject (BG1 to BG5 or a new world); the Keeper, walk, crouch and jump, portal pull, fog, sparks and flash stay fixed. Refine the WHOLE intro (walk, crouch, jump, portal pull) with Hugging Face video clips; do not forget.
