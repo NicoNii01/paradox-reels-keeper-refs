@@ -1,0 +1,16 @@
+# Paradox Reels - MASTER REFERENCE INDEX (single source of truth)
+Updated 2026-12-03. Everything for new episodes (from January) is built ONLY from these. The old code-drawn Keeper is retired.
+
+| Master reference | Where | Status |
+|---|---|---|
+| Keeper v3 design (cutouts, master sheet) | keeper_v3/ | locked |
+| Keeper pose library v1 (front, back, falling, jumping, running right) + keyed cutouts | poses_greenscreen/, KEEPER_POSE_LIBRARY_v1.png | v1 (running left missing) |
+| Movement: rig walk right/left, Walk B (Wan loop), master reference v3.1 | movement/, rig/, walk_ai/ | v3.1 |
+| Backgrounds (5 worlds) master reference v1 | backgrounds_ref/ | v1 |
+| Vertical 9:16 crops (L/C/R per world) | backgrounds_vertical/ | v1 |
+| Effects library (fog, rays, sparks, vignette, glow orb) | effects/ | v1 |
+| Layer splits + parallax demos (BG1 in layers_bg1/, BG2-BG5 in layers_bg2_5/) | layers_bg1/, layers_bg2_5/ | v1 hand-traced |
+| Test shot "The Drop" v2 (rig walk, jump, falling pose, portal) | shots/the_drop/ | v2 |
+| Visual Style Bible | Claude Docs (project doc) | needs update for effects/vertical/layers/poses |
+
+Rules: one look, per-world palettes; scenes in layers; max 2 overlays per shot; Keeper never redesigned without approval.
