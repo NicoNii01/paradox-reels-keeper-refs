@@ -1,7 +1,7 @@
 import sys, math, numpy as np, cv2
 from PIL import Image
 sys.path.insert(0,'/tmp/claude-0/-home-claude/5eed4c8e-98ed-587f-b7ea-ea8fa48c33f0/scratchpad/title')
-import drop10, title
+import drop11 as drop10, title
 BRAND='PARADOX REELS'; SUBJECT='WHAT IF SANTA WAS REAL'; THEME='santa'
 BG=Image.open('/home/claude/paradox-reels/brand/style2/backgrounds/BG1_sky_city_clocktower.jpg')
 WH0,WH1,TT0=5.95,6.45,6.0
