@@ -25,3 +25,6 @@ Walk/crouch/jump = Wan clip 1, portal ink swallow = Wan clip 2 (see intro_hf_cli
 
 ## Intro sound (7 Dec)
 intro_audio/intro_audio3.py = final steampunk sound (clockwork tick-tock, gears/ratchets, steam, brass clangs, music box, bellows organ), per-theme title sting via argument (santa, scifi, game, medieval, horror, egypt, anime). Mastered with ffmpeg loudnorm I=-16 TP=-1.5. Sample: shots/the_drop/INTRO_v4_final_sound_santa_720p.mp4. Future videos only.
+
+## INTRO TEMPLATE v1 (7 Dec) - base for ALL future videos (from January only)
+intro_template/ (README, drop13.py, render_theme.py, samples INTRO_T_santa.mp4, INTRO_T_scifi.mp4). Background and look change per theme; Keeper, clips, portal, sound fixed.

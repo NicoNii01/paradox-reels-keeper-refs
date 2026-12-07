@@ -10,6 +10,7 @@ THEMES={
  'game':   dict(font='press-start-2p-latin-400-normal.ttf',bs=52,ss=34,bg=((150,255,160),(40,200,100)),sg=((215,255,220),(130,230,170)),glow=(60,255,120),tint=(8,60,28),accent=(120,255,150),sp=0.06),
  'medieval':dict(font='uncial-antiqua-latin-400-normal.ttf',bs=92,ss=62,bg=((240,236,222),(150,175,210)),sg=((225,230,240),(160,185,220)),glow=(120,170,255),tint=(16,30,58),accent=(190,215,255),sp=0.05),
  'horror': dict(font='creepster-latin-400-normal.ttf',bs=104,ss=72,bg=((205,240,130),(90,150,45)),sg=((200,235,150),(130,180,70)),glow=(120,210,60),tint=(28,48,12),accent=(170,230,90),sp=0.05),
+ 'anime':  dict(font='bebas-neue-latin-400-normal.ttf',bs=132,ss=84,bg=((255,255,255),(255,200,70)),sg=((255,255,255),(255,150,190)),glow=(255,60,110),tint=(46,10,40),accent=(255,205,80),sp=0.03),
  'egypt':  dict(font='cinzel-decorative-latin-700-normal.ttf',bs=80,ss=54,bg=((255,238,160),(220,160,40)),sg=((255,240,190),(235,190,90)),glow=(60,225,220),tint=(58,38,8),accent=(255,215,110),sp=0.06),
 }
 def grad_fill(size,c1,c2):
@@ -48,8 +49,8 @@ def background(bgimg,theme,tl):
     T=THEMES[theme]
     k=(theme,id(bgimg))
     if k not in _bgcache:
-        b=bgimg.convert('RGB').resize((OW,OH)).filter(ImageFilter.GaussianBlur(14)); a=np.asarray(b).astype(float)/255
-        tint=np.array(T['tint'])/255.; a=a*0.30+tint[None,None,:]*0.75; _bgcache[k]=a
+        b=bgimg.convert('RGB').resize((OW,OH)).filter(ImageFilter.GaussianBlur(8)); a=np.asarray(b).astype(float)/255
+        tint=np.array(T['tint'])/255.; a=a*0.62+tint[None,None,:]*0.34; _bgcache[k]=a
     a=_bgcache[k].copy()
     yy,xx=np.mgrid[0:OH,0:OW]; cx,cy=OW/2,OH/2; r=np.sqrt(((xx-cx)/OW)**2+((yy-cy)/OH)**2); th=np.arctan2(yy-cy,xx-cx)
     spiral=0.5+0.5*np.sin(5*th+14*r-tl*1.6); ring=np.clip(1-r*1.9,0,1)**1.5
