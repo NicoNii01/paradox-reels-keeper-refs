@@ -22,3 +22,6 @@ Scope: the intro and the whole master-reference style apply to FUTURE projects o
 
 ## Intro v2 (4 Dec) - approved by Chris ("Looks good")
 Walk/crouch/jump = Wan clip 1, portal ink swallow = Wan clip 2 (see intro_hf_clips/), composited in shots/the_drop/drop11.py + intro_full.py. Future videos only. Pending: immersive background pass, contact shadow, sharper upscale, more HF clips if wanted.
+
+## Intro sound (7 Dec)
+intro_audio/intro_audio3.py = final steampunk sound (clockwork tick-tock, gears/ratchets, steam, brass clangs, music box, bellows organ), per-theme title sting via argument (santa, scifi, game, medieval, horror, egypt, anime). Mastered with ffmpeg loudnorm I=-16 TP=-1.5. Sample: shots/the_drop/INTRO_v4_final_sound_santa_720p.mp4. Future videos only.
