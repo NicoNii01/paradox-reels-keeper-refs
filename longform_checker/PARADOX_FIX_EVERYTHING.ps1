@@ -21,6 +21,7 @@
 
   Options
     -Folder <path>   folder to work in (default: where this script is)
+    (v2: identical thumbnail copies such as "thumb_X (1).png" now go to _Duplicates)
     -DryRun          only show what would happen, change nothing
     -Quick           check sizes only (fast). Default also checks SHA-256 (slower, finds hidden damage)
     -Series 6,8      only these series
@@ -406,10 +407,33 @@ foreach ($e in $entries) {
   foreach ($x in $e.ExtraGood) { $plan.Add([pscustomobject]@{ From = $x.FullName; To = (Join-Path $dupDir $x.Name); Kind = 'duplicate'; Entry = $null }) }
   foreach ($x in $e.Bad)       { $plan.Add([pscustomobject]@{ From = $x.FullName; To = (Join-Path $badDir $x.Name); Kind = 'corrupt'; Entry = $null }) }
 }
+$thumbHashes = @{}
 foreach ($t in $thumbs) {
   $dest = $thumbDir
   if ($t.Name -match '_v1\.png$' -or $t.Name -match '^thumb_ThumbS\d+\.png$') { $dest = Join-Path $thumbDir 'Extras' }
-  $plan.Add([pscustomobject]@{ From = $t.FullName; To = (Join-Path $dest $t.Name); Kind = 'thumbnail'; Entry = $null })
+  $target = Join-Path $dest $t.Name
+  $kind = 'thumbnail'
+  $h = (Get-FileHash -LiteralPath $t.FullName -Algorithm SHA256).Hash
+  $key = $target.ToLower()
+  if ($thumbHashes.ContainsKey($key)) {
+    if ($thumbHashes[$key] -eq $h) { $target = Join-Path $dupDir $t.Name; $kind = 'duplicate' }
+  } elseif (Test-Path -LiteralPath $target) {
+    $eh = (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash
+    $thumbHashes[$key] = $eh
+    if ($eh -eq $h) { $target = Join-Path $dupDir $t.Name; $kind = 'duplicate' }
+  } else { $thumbHashes[$key] = $h }
+  $plan.Add([pscustomobject]@{ From = $t.FullName; To = $target; Kind = $kind; Entry = $null })
+}
+# copies like "thumb_X (1).png" inside Thumbnails that are identical to thumb_X.png -> _Duplicates
+if (Test-Path -LiteralPath $thumbDir) {
+  foreach ($c in @(Get-ChildItem -LiteralPath $thumbDir -Recurse -File -Filter '*).png' -ErrorAction SilentlyContinue)) {
+    $bp = Join-Path $c.DirectoryName (Get-Clean $c.Name)
+    if ((Test-Path -LiteralPath $bp) -and ($bp -ine $c.FullName)) {
+      if ((Get-FileHash -LiteralPath $c.FullName -Algorithm SHA256).Hash -eq (Get-FileHash -LiteralPath $bp -Algorithm SHA256).Hash) {
+        $plan.Add([pscustomobject]@{ From = $c.FullName; To = (Join-Path $dupDir $c.Name); Kind = 'duplicate'; Entry = $null })
+      }
+    }
+  }
 }
 
 # merge plan (what can be joined)
