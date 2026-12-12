@@ -28,3 +28,8 @@ intro_audio/intro_audio3.py = final steampunk sound (clockwork tick-tock, gears/
 
 ## INTRO TEMPLATE v1 (7 Dec) - base for ALL future videos (from January only)
 intro_template/ (README, drop13.py, render_theme.py, samples INTRO_T_santa.mp4, INTRO_T_scifi.mp4). Background and look change per theme; Keeper, clips, portal, sound fixed.
+
+## 12 Dec 2026 additions
+- docs/ : handoff log, document index, Series A v2 scripts, month-1 investment plan
+- costumes/ : Keeper Naruto-series costume (v1 rejected, v2 hat kept), split "AGE 0" thumbnail mock, baby avatar script
+- storyboards/STORYBOARD_anime_v1.jpg + sheet.py ; manifests/ ; intro_template/pipeline/
